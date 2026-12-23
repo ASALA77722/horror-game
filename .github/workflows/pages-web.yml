@@ -67,13 +67,16 @@ jobs:
         run: npx vite build --base="/${{ github.event.repository.name }}/"
 
       - name: "6. Mettre le site en ligne"
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
+      - name: "6-bis. Laisser GitHub enregistrer le fichier du site"
+        run: sleep 15
+
       - name: "7. Publier l'adresse du jeu"
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - name: "Résumé en français"
         env:
