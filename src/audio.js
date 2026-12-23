@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { routeSound } from './atmosphere.js';
 import { BRAKE_DURATION, STAND_START, GRANNY_RUN_START, GRANNY_RUN_END } from './opening-encounter.js';
+import { APP_BASE_URL } from './base-url.js';
 
-export const MENU_MUSIC_URL = '/audio/musique_pour_agent.mp3';
+export const MENU_MUSIC_URL = `${APP_BASE_URL}audio/musique_pour_agent.mp3`;
 export const VOICE_FILES = {
   'Papa… c’est Élise. La vieille dame m’a enfermée dans une cage. Elle habite la maison au bout de la route. S’il te plaît… viens me chercher.':'intro',
   'Un…':'un','Deux…':'deux','Trois…':'trois','Quatre…':'quatre','Cinq…':'cinq','Trouvé.':'found',
@@ -103,7 +104,7 @@ export class AudioEngine {
   }
   async loadVoice(file) {
     this.voiceCache??=new Map();this.voiceLoads??=new Map();if(this.voiceCache.has(file))return this.voiceCache.get(file);if(this.voiceLoads.has(file))return this.voiceLoads.get(file);
-    const pending=(async()=>{for(const format of ['mp3','wav']){try{const response=await fetch(`/audio/${file}.${format}`);if(!response.ok||response.headers?.get?.('content-type')?.includes('text/html'))continue;const buffer=await this.ctx.decodeAudioData(await response.arrayBuffer());const voice={buffer,format};this.voiceCache.set(file,voice);return voice;}catch{}}return null;})();
+    const pending=(async()=>{for(const format of ['mp3','wav']){try{const response=await fetch(`${APP_BASE_URL}audio/${file}.${format}`);if(!response.ok||response.headers?.get?.('content-type')?.includes('text/html'))continue;const buffer=await this.ctx.decodeAudioData(await response.arrayBuffer());const voice={buffer,format};this.voiceCache.set(file,voice);return voice;}catch{}}return null;})();
     this.voiceLoads.set(file,pending);try{return await pending;}finally{if(this.voiceLoads.get(file)===pending)this.voiceLoads.delete(file);}
   }
   async playVoice(file,options={}) {

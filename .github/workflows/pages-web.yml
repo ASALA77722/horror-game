@@ -1,0 +1,89 @@
+# CINQ — version web GRATUITE pour iPhone (Safari), hébergée par GitHub Pages.
+#
+# Aucun compte Apple, aucun Mac : GitHub fabrique le site du jeu et le met
+# en ligne sur https://<utilisateur>.github.io/<dépôt>/ (HTTPS inclus).
+# Sur l'iPhone : ouvrir l'adresse dans Safari → Partager → « Sur l'écran
+# d'accueil » → l'icône CINQ ouvre le jeu en plein écran, comme une app.
+# Le solo est complet ; le multijoueur demande un serveur (voir TESTFLIGHT.md).
+#
+# Déclenchement : à la main (bouton « Run workflow ») ou après chaque
+# modification du jeu sur la branche main.
+
+name: "Jeu web gratuit — Safari iPhone"
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "index.html"
+      - "vite.config.js"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/pages-web.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-web
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: "Mettre le jeu en ligne"
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: "1. Récupérer le jeu depuis GitHub"
+        uses: actions/checkout@v4
+
+      - name: "2. Préparer Node.js"
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: "3. Autoriser GitHub Pages sur ce dépôt"
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: "4. Installer les dépendances du jeu"
+        run: npm ci --ignore-scripts
+
+      - name: "5. Fabriquer le site du jeu (à l'adresse /${{ github.event.repository.name }}/)"
+        env:
+          # Seulement si un serveur multijoueur public est configuré
+          # (Variable ou Secret VITE_MULTIPLAYER_URL) ; sinon le solo seul.
+          VITE_MULTIPLAYER_URL: ${{ vars.VITE_MULTIPLAYER_URL || secrets.VITE_MULTIPLAYER_URL }}
+        run: npx vite build --base="/${{ github.event.repository.name }}/"
+
+      - name: "6. Mettre le site en ligne"
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: "7. Publier l'adresse du jeu"
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: "Résumé en français"
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          {
+            echo "## CINQ — jeu web gratuit en ligne 🎮"
+            echo ""
+            echo "**Adresse du jeu : ${PAGE_URL:-voir le champ environnement github-pages ci-dessus}**"
+            echo ""
+            echo "Sur votre iPhone : ouvrez cette adresse dans **Safari**, touchez **Partager** (⬆️) → **Sur l'écran d'accueil** → **Ajouter**. L'icône « CINQ » apparaîtra sur l'écran d'accueil et ouvrira le jeu en plein écran."
+            echo "Première ouverture avec internet ; ensuite le jeu reste disponible hors ligne (cache). Le solo est complet ; le multijoueur nécessite un serveur public (voir TESTFLIGHT.md)."
+          } >> "$GITHUB_STEP_SUMMARY"

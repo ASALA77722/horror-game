@@ -18,6 +18,10 @@ Pas besoin de Mac : le workflow GitHub **« iOS sans Mac — TestFlight »**
 
 Suivez pas à pas le [guide TestFlight en français](TESTFLIGHT.md) : compte Apple Developer, création de l'app et de la clé chez Apple, secrets GitHub, bouton « Run workflow », puis installation dans l'app TestFlight. Sur un vrai Mac, l'équivalent manuel reste possible : `npm ci`, `npm run ios:sync`, `npm run ios:open`.
 
+### Alternative gratuite sur iPhone : Safari + écran d'accueil
+
+Sans abonnement Apple, le workflow **« Jeu web gratuit — Safari iPhone »** publie le jeu sur GitHub Pages : <https://asala77722.github.io/horror-game/> (HTTPS inclus). Ouvrez cette adresse dans **Safari sur l'iPhone**, touchez **Partager → Sur l'écran d'accueil → Ajouter** : l'icône **CINQ** ouvre le jeu en plein écran, comme une app. Première visite avec internet requise, puis cache hors ligne ; le solo est complet, le multijoueur nécessite un serveur public séparé.
+
 ## Jouer
 
 - **Nouvelle partie** : vous commencez à l’arrêt de bus, en extérieur. Le bus arrive, un conducteur normal vous attend, puis vous montez et vous asseyez. Après quelques secondes, une femme court vers les passagers : sursaut, écran noir, puis réveil progressif au petit jour dans une chambre de la maison.
