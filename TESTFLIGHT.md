@@ -22,6 +22,19 @@ parfaitement et le multijoueur affiche un message clair dans l'app.
 
 ---
 
+## Alternative gratuite immédiate : le jeu sur Safari iPhone (sans TestFlight)
+
+Aucun abonnement Apple n'est nécessaire pour jouer dès maintenant sur iPhone :
+
+1. Le workflow GitHub **« Jeu web gratuit — Safari iPhone »** met le jeu en ligne gratuitement sur GitHub Pages (HTTPS inclus). Adresse du jeu : <https://asala77722.github.io/horror-game/>
+2. Sur votre iPhone, ouvrez cette adresse dans **Safari**.
+3. Touchez **Partager** (⬆️) → **Sur l'écran d'accueil** → **Ajouter**.
+4. L'icône **CINQ** (« 5 » orange) apparaît sur l'écran d'accueil : touchez-la, le jeu s'ouvre **en plein écran, sans barre Safari**, comme une vraie app. Les commandes tactiles sont les mêmes.
+
+À savoir : la première ouverture demande internet (le jeu est ensuite gardé en cache hors ligne sur l'appareil) ; le **solo est complet** (voix, images, sauvegarde locale) ; le **multijoueur** demande un serveur public séparé — sur cette version web statique, il affichera simplement qu'il est indisponible. TestFlight reste la voie « vraie app » (installation et mises à jour via l'app TestFlight) une fois l'abonnement Apple Developer pris : la suite de ce guide.
+
+---
+
 ## Ce qu'il vous faut avant de commencer (étape payante, 5 minutes)
 
 TestFlight est réservé aux membres du **programme Apple Developer** :

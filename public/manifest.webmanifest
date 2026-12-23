@@ -1,0 +1,17 @@
+{
+  "name": "CINQ — Ne lui réponds jamais",
+  "short_name": "CINQ",
+  "description": "Un père cherche sa fille Élise, enfermée dans la maison d'une vieille dame. Jeu d'horreur en première personne.",
+  "lang": "fr",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101311",
+  "theme_color": "#101311",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
