@@ -1,0 +1,12 @@
+export function lineOfSight(world,a,b,step=.3) { const dx=b.x-a.x,dz=b.z-a.z,distance=Math.hypot(dx,dz);if(distance<.01)return true;for(let t=.3;t<distance;t+=step)if(world.solidAt(a.x+dx*t/distance,a.z+dz*t/distance,.05))return false;return true; }
+
+export function findPath(world,start,goal,cell=.75) {
+  const bounds=world.estate?{minX:-30,maxX:55,minZ:-125,maxZ:70}:{minX:-11,maxX:11,minZ:-29,maxZ:24};const minX=Math.max(bounds.minX,Math.floor((Math.min(start.x,goal.x)-8)/cell)*cell),maxX=Math.min(bounds.maxX,Math.ceil((Math.max(start.x,goal.x)+8)/cell)*cell),minZ=Math.max(bounds.minZ,Math.floor((Math.min(start.z,goal.z)-8)/cell)*cell),maxZ=Math.min(bounds.maxZ,Math.ceil((Math.max(start.z,goal.z)+8)/cell)*cell),nx=Math.round((maxX-minX)/cell)+1,nz=Math.round((maxZ-minZ)/cell)+1;
+  const toCell=p=>({x:Math.max(0,Math.min(nx-1,Math.round((p.x-minX)/cell))),z:Math.max(0,Math.min(nz-1,Math.round((p.z-minZ)/cell)))});
+  const toPoint=p=>({x:minX+p.x*cell,z:minZ+p.z*cell});const walk=p=>!world.solidAt(minX+p.x*cell,minZ+p.z*cell,.24,true);
+  const nearest=p=>{if(walk(p))return p;for(let r=1;r<6;r++)for(let dx=-r;dx<=r;dx++)for(let dz=-r;dz<=r;dz++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;const q={x:p.x+dx,z:p.z+dz};if(q.x>=0&&q.x<nx&&q.z>=0&&q.z<nz&&walk(q))return q;}return p;};
+  const s=nearest(toCell(start)),g=nearest(toCell(goal));if(s.x===g.x&&s.z===g.z)return [];
+  const key=p=>p.x+','+p.z,open=[s],came=new Map(),score=new Map([[key(s),0]]),closed=new Set();const h=p=>Math.abs(p.x-g.x)+Math.abs(p.z-g.z);let iterations=0;
+  while(open.length&&iterations++<4000){let bi=0;for(let i=1;i<open.length;i++)if(score.get(key(open[i]))+h(open[i])<score.get(key(open[bi]))+h(open[bi]))bi=i;const current=open.splice(bi,1)[0];if(current.x===g.x&&current.z===g.z){const path=[];let p=current;while(p){path.unshift(toPoint(p));p=came.get(key(p));}return path.slice(1);}closed.add(key(current));for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const next={x:current.x+dx,z:current.z+dz};if(next.x<0||next.x>=nx||next.z<0||next.z>=nz||closed.has(key(next))||!walk(next))continue;if(dx&&dz&&(!walk({x:current.x+dx,z:current.z})||!walk({x:current.x,z:current.z+dz})))continue;const cost=score.get(key(current))+(dx&&dz?1.414:1);if(!score.has(key(next))||cost<score.get(key(next))){score.set(key(next),cost);came.set(key(next),current);if(!open.some(p=>p.x===next.x&&p.z===next.z))open.push(next);}}}
+  return [];
+}

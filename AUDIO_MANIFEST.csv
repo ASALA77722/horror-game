@@ -1,0 +1,86 @@
+categorie;fichier;personnage;quantite;statut;description_ou_texte
+Voix;intro.wav;Élise;1;existant synthétique;Papa… c’est Élise. La vieille dame m’a enfermée dans une cage. Elle habite la maison au bout de la route. S’il te plaît… viens me chercher.
+Voix;rescue.wav;Élise;1;existant synthétique;Papa ! Je savais que tu viendrais.
+Voix;imitation.wav;Élise ou imitation;1 à 2;existant synthétique;Papa, c’est moi.
+Voix;next.wav;Élise ou imitation;1;existant synthétique;Je suis cachée dans la pièce à côté.
+Voix;open.wav;Élise ou imitation;1;existant synthétique;Ouvre-moi, j’ai peur.
+Voix;thanks.wav;Élise;1;réserve;Merci de ne pas m’avoir oubliée.
+Voix;count.wav;Madame Veyre;1;existant synthétique;Je vais compter jusqu’à cinq.
+Voix;un.wav;Madame Veyre;1;existant synthétique;Un…
+Voix;deux.wav;Madame Veyre;1;existant synthétique;Deux…
+Voix;trois.wav;Madame Veyre;1;existant synthétique;Trois…
+Voix;quatre.wav;Madame Veyre;1;existant synthétique;Quatre…
+Voix;cinq.wav;Madame Veyre;1;réserve;Cinq…
+Voix;question.wav;Madame Veyre;1;existant synthétique;Combien êtes-vous ?
+Voix;found.wav;Madame Veyre;1;existant synthétique;Trouvé.
+Voix;observed.wav;Madame Veyre;1;existant synthétique;Tu ne retrouveras pas ta fille, Thomas.
+Voix;why.wav;Madame Veyre;1;existant synthétique;Pourquoi tu cours ?
+Voix;hiding.wav;Madame Veyre;1;existant synthétique;Je sais que tu es là…
+Voix;again.wav;Madame Veyre;1;existant synthétique;Tu ne l’emmèneras pas.
+Voix;remember.wav;Madame Veyre;1;existant synthétique;Tu crois qu’elle t’attend encore ?
+Voix;play.wav;Madame Veyre;1;existant synthétique;Je voulais simplement jouer.
+Voix;breath.wav;Madame Veyre;1;existant synthétique;Tu respires trop fort.
+Voix;place.wav;Madame Veyre;1;existant synthétique;Tu te caches toujours au même endroit.
+Voix;beside.wav;Madame Veyre;1;existant synthétique;Je suis juste à côté.
+Voix;behind.wav;Madame Veyre;1;existant synthétique;Ne regarde pas derrière toi.
+Voix;exit.wav;Madame Veyre ou imitation;1;existant synthétique;Tu peux sortir maintenant.
+Voix;gone.wav;Madame Veyre ou imitation;1;existant synthétique;Elle est partie.
+Voix;forgotten.wav;Madame Veyre;1;existant synthétique;Tu es venu pour ta fille…
+Voix;wait.wav;Madame Veyre;1;réserve;Elle t’attend depuis longtemps.
+Voix;eyes.wav;Madame Veyre;1;réserve;Tu peux ouvrir les yeux maintenant.
+Voix;old-building.wav;Madame Veyre;1;nouveau;Tu crois que la voix est la sienne ?
+Voix;recognition.wav;Thomas;1;existant synthétique;Élise… je vais te sortir de là.
+Voix;bus-exit.wav;Thomas;1;existant synthétique;La maison de Madame Veyre est au-delà de l’école. Je dois retrouver Élise.
+Voix;key.wav;Thomas;1;existant synthétique;La clé de la cage. Je peux maintenant libérer Élise.
+Voix;driver.wav;Conducteur;1;nouveau;Installez-vous. On repart.
+Voix;tape.wav;Cassette 05;1;existant synthétique;Madame Veyre a emmené Élise. Elle la garde dans une cage, dans sa maison. Il faut retrouver la clé.
+Voix;cassette-code.wav;Cassette 05;1;nouveau;Quatre coups. Puis le silence. Le dernier chiffre est quatre.
+Voix;children.wav;Enfants;1;existant synthétique;Elle a emmené une petite fille. La maison est au bout de la route.
+Voix;bus-observation.wav;Thomas;1;facultatif;La vieille dame marche à la même vitesse que le bus.
+Voix;wake-where.wav;Thomas;1;facultatif;Où… suis-je ?
+Voix;wake-elise.wav;Thomas;1;facultatif;Élise… je dois me lever.
+Bruitage;pas-bois-01.wav à pas-bois-04.wav;;4;à fournir;Pas du joueur sur bois
+Bruitage;pas-carrelage-01.wav à pas-carrelage-04.wav;;4;à fournir;Pas du joueur sur carrelage
+Bruitage;pas-pierre-01.wav à pas-pierre-04.wav;;4;à fournir;Pas du joueur sur pierre
+Bruitage;pas-metal-01.wav à pas-metal-04.wav;;4;à fournir;Pas du joueur sur métal
+Bruitage;pas-herbe-01.wav à pas-herbe-04.wav;;4;à fournir;Pas du joueur sur herbe
+Bruitage;course-bois-01.wav / course-pierre-01.wav / course-herbe-01.wav;;2 par surface si possible;facultatif;Course sur différentes surfaces
+Bruitage;presence-pas-01.wav à presence-pas-04.wav;;4;à fournir;Pas lourds et lents de la présence
+Bruitage;porte-bois-ouvrir-01.wav / porte-bois-fermer-01.wav;;2 variantes par action;à fournir;Porte en bois qui s’ouvre et se ferme
+Bruitage;porte-grincement-01.wav / porte-grincement-02.wav;;2;à fournir;Grincement de porte
+Bruitage;porte-poignee.wav / porte-verrouillee.wav / porte-claquer.wav;;1 par action;à fournir;Poignée, porte verrouillée et claquement
+Bruitage;porte-metal-ouvrir.wav / porte-metal-fermer.wav / porte-metal-verrouillee.wav;;1 par action;à fournir;Porte métallique, grille ou portail
+Bruitage;barricade-poser.wav / barricade-casser.wav;;1 par action;à fournir;Chaise ou bois déplacé puis brisé
+Bruitage;tiroir-ouvrir.wav / tiroir-fermer.wav / placard-ouvrir.wav / placard-fermer.wav;;1 par action;à fournir;Tiroir et placard
+Bruitage;armoire-ouvrir.wav / armoire-fermer.wav / coffre-ouvrir.wav / coffre-fermer.wav;;1 par action;à fournir;Armoire et coffre
+Bruitage;casier-ouvrir.wav / casier-fermer.wav;;1 par action;à fournir;Casier
+Bruitage;bibliotheque-glisser.wav / meuble-fouiller.wav / papier-tourner.wav;;1 par action;à fournir;Bibliothèque secrète et fouille
+Bruitage;lampe-on.wav / lampe-off.wav / piles-inserer.wav;;1 par action;à fournir;Lampe torche et piles
+Bruitage;cle-tourner.wav / cle-trousseau.wav / serrure-verrouillee.wav / cadenas-ouvrir.wav;;1 par action;à fournir;Clés et serrures
+Bruitage;cage-barreaux.wav / cage-porte.wav / cage-cadenas.wav;;1 par action;à fournir;Cage et cadenas
+Bruitage;objet-ramasser.wav / bouteille-lancer.wav / bouteille-impact.wav / bouteille-briser.wav;;1 par action;à fournir;Objets et bouteille
+Bruitage;horloge-tic.wav / horloge-cloche.wav / horloge-arret.wav;;1 par action;à fournir;Tic-tac, cloche et arrêt du mécanisme
+Bruitage;vanne-tourner.wav / engrenage.wav / mecanisme-reussite.wav / porte-symbole-clic.wav;;1 par action;à fournir;Mécanismes et symboles des tunnels
+Bruitage;respiration-calme.wav / respiration-stress.wav / respiration-retenue.wav / haletement.wav / reveil-inspiration.wav;;1 par état;à fournir;Respiration du joueur
+Bruitage;coeur-lent.wav / coeur-rapide.wav;;1 par intensité;à fournir;Battements courts en boucle
+Bruitage;frappe-porte-01.wav / frappe-porte-02.wav / frappe-lointaine.wav;;3;à fournir;Frappes répétables et version lointaine
+Bruitage;anomalie-observateur.wav / anomalie-apparition.wav / anomalie-fenetre.wav / anomalie-rodeur.wav / anomalie-miroir.wav / anomalie-sous-sol.wav / anomalie-poursuite.wav;;1 par anomalie;à fournir;Sons spatiaux de 1 à 3 secondes
+Bruitage;sursaut.wav / sursaut-doux.wav;;2;à fournir;Cri ou impact bref de 0,8 à 1,2 seconde
+Bruitage;bus-moteur-ralenti.wav / bus-moteur-route.wav / bus-frein.wav / bus-portes-ouvrir.wav / bus-portes-fermer.wav / bus-pneu-route.wav;;1 par action;à fournir;Moteur, frein, portes et route
+Bruitage;radio-statique.wav / radio-clic.wav / cassette-mecanique.wav / cassette-clic.wav;;1 par action;à fournir;Radio et cassette
+Bruitage;ui-clic.wav / inventaire-ouvrir.wav / inventaire-fermer.wav / objet-recupere.wav / enigme-reussite.wav / enigme-echec.wav / sauvegarde.wav;;1 par action;facultatif;Interface et énigmes
+Bruitage;eau-goutte.wav / tuyau.wav / neon.wav / bois-craquement.wav / vent.wav / feuilles.wav / branches.wav / pluie.wav;;1 par détail;facultatif;Détails ponctuels si absents des ambiances
+Ambiance;ambiance-menu.wav;;1 boucle 20 à 60 s;à fournir;Drone grave discret et vent
+Ambiance;ambiance-maison.wav;;1 boucle 20 à 60 s;à fournir;Maison silencieuse et craquements rares
+Ambiance;ambiance-ecole.wav;;1 boucle 20 à 60 s;à fournir;Couloir vide et réverbération légère
+Ambiance;ambiance-sous-sol.wav;;1 boucle 20 à 60 s;à fournir;Tuyaux, eau et ventilation
+Ambiance;ambiance-grenier.wav;;1 boucle 20 à 60 s;à fournir;Bois et vent dans les combles
+Ambiance;ambiance-jardin.wav;;1 boucle 20 à 60 s;à fournir;Vent, feuilles et pluie légère facultative
+Ambiance;ambiance-foret.wav;;1 boucle 20 à 60 s;à fournir;Forêt nocturne et branches
+Ambiance;ambiance-tunnels.wav;;1 boucle 20 à 60 s;à fournir;Pierre humide, eau et réverbération
+Ambiance;ambiance-bus.wav;;1 boucle 20 à 60 s;à fournir;Moteur et route sans voix
+Musique;musique-menu.wav;;1 boucle 60 à 120 s;facultatif;Thème du menu
+Musique;musique-tension.wav;;1 boucle 45 à 90 s;facultatif;Tension sans rythme marqué
+Musique;musique-poursuite.wav;;1 boucle 45 à 90 s;facultatif;Poursuite sans masquer les voix
+Musique;musique-fin.wav;;1 piste 30 à 60 s;facultatif;Fin ou sauvetage
+Musique;radio-melodie.wav;;1 boucle 20 à 45 s;facultatif;Mélodie ancienne sans parole

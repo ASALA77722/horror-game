@@ -1,0 +1,14 @@
+{
+  "appId": "com.asala77722.cinq",
+  "appName": "CINQ",
+  "webDir": "dist",
+  "backgroundColor": "#101311",
+  "ios": {
+    "scheme": "App",
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
+    "preferredContentMode": "mobile",
+    "backgroundColor": "#101311"
+  }
+}
