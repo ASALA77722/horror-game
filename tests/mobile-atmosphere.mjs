@@ -36,8 +36,8 @@ try {
   assert.equal(await page.evaluate(()=>window.__CINQ__.state.flashlight),true);assert.equal(await control.getAttribute('aria-pressed'),'true');
   await control.tap();assert.equal(await control.getAttribute('aria-pressed'),'false');
 
-  await position(page,-1.8,5.3,Math.PI,0);assert.equal(await page.evaluate(()=>window.__CINQ__.world.findInteract(window.__CINQ__.game.camera.position,window.__CINQ__.game.camera.getWorldDirection(window.__CINQ__.game.player.clone()))?.action()),'hall-cabinet');
-  await position(page,-3,3,.67,-.4);assert.equal(await page.evaluate(()=>window.__CINQ__.world.findInteract(window.__CINQ__.game.camera.position,window.__CINQ__.game.camera.getWorldDirection(window.__CINQ__.game.player.clone()))?.action()),'kitchen-drawer');
+  await position(page,-1.8,6.0,Math.PI,0);assert.equal(await page.evaluate(()=>window.__CINQ__.world.findInteract(window.__CINQ__.game.camera.position,window.__CINQ__.game.camera.getWorldDirection(window.__CINQ__.game.player.clone()))?.action()),'hall-cabinet');
+  await position(page,-4.2,.55,0,0);assert.equal(await page.evaluate(()=>window.__CINQ__.world.findInteract(window.__CINQ__.game.camera.position,window.__CINQ__.game.camera.getWorldDirection(window.__CINQ__.game.player.clone()))?.action()),'kitchen-drawer');
 
   await position(page,4.5,4.3,-Math.PI/2,0);await page.evaluate(()=>{const e=window.__CINQ__.game.campaign.encounters;e.cooldown=0;e.zoneTime=8;window.__CINQ__.game.campaign.update(.01);});
   assert.equal(await page.evaluate(()=>window.__CINQ__.game.campaign.encounters.windowFace.group.visible),true);await screenshot(page,'mobile-window-anomaly');

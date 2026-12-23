@@ -6,7 +6,7 @@ import { decorateEstate, updateEstateLighting, fallbackMirror } from './estate-d
 
 const BOX=new THREE.BoxGeometry(1,1,1);
 const SPHERE=new THREE.SphereGeometry(1,12,8);
-const MAT={wall:material('#a5ad93',{map:plaster()}),wood:material('#8d7350',{map:wood()}),dark:material('#18251d'),stone:material('#69766b',{map:tiles()}),metal:material('#748174',{map:metal(),metalness:.3,roughness:.6}),green:material('#344d3a'),gold:material('#d3a55b',{metalness:.65,roughness:.32}),paper:material('#b9a77e'),glass:material('#8fa99b',{transparent:true,opacity:.22,roughness:.18,metalness:.3})};
+const MAT={wall:material('#a5ad93',{map:plaster()}),ceiling:material('#8a8574',{map:plaster()}),wood:material('#8d7350',{map:wood()}),dark:material('#18251d'),stone:material('#69766b',{map:tiles()}),metal:material('#748174',{map:metal(),metalness:.3,roughness:.6}),green:material('#344d3a'),gold:material('#d3a55b',{metalness:.65,roughness:.32}),paper:material('#b9a77e'),glass:material('#8fa99b',{transparent:true,opacity:.22,roughness:.18,metalness:.3})};
 const box=(parent,x,y,z,w,h,d,mat=MAT.wall)=>{const m=new THREE.Mesh(BOX,mat);m.position.set(x,y,z);m.scale.set(w,h,d);m.receiveShadow=true;parent.add(m);return m;};
 const sphere=(parent,x,y,z,r,mat)=>{const m=new THREE.Mesh(SPHERE,mat);m.position.set(x,y,z);m.scale.setScalar(r);parent.add(m);return m;};
 const label=(parent,x,y,z,text,w=1.5,h=.3,rot=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:sign(text,'#e0c995','#29392d',512,w/h),side:THREE.DoubleSide,roughness:.9}));m.position.set(x,y,z);m.rotation.y=rot;parent.add(m);return m;};
@@ -14,52 +14,52 @@ const light=(parent,x,y,z,color,intensity=14,distance=10)=>{const l=new THREE.Po
 const group=(parent,x=0,z=0)=>{const g=new THREE.Group();g.position.set(x,0,z);parent.add(g);return g;};
 
 export const FURNITURE=[
-  {id:'nightstand',type:'nightstand',room:'bedroom',x:3.0,z:7.35,rot:0,contents:['note']},
+  {id:'nightstand',type:'nightstand',room:'bedroom',x:3.0,z:7.35,rot:Math.PI,contents:['note']},
   {id:'bed-wardrobe',type:'wardrobe',room:'bedroom',x:5.3,z:7.3,rot:Math.PI,contents:['battery'],hide:true},
-  {id:'hall-desk',type:'desk',room:'hall',x:1.2,z:6.3,rot:0,contents:['plan']},
-  {id:'hall-cabinet',type:'cupboard',room:'hall',x:-1.8,z:6.6,rot:0,contents:[]},
-  {id:'kitchen-drawer',type:'drawer',room:'kitchen',x:-3.8,z:2.0,rot:0,contents:['houseKey','codeNote']},
-  {id:'kitchen-cupboard',type:'cupboard',room:'kitchen',x:-5.2,z:0.2,rot:Math.PI/2,contents:['brassKey']},
-  {id:'fridge',type:'refrigerator',room:'kitchen',x:-5.2,z:3.8,rot:Math.PI/2,contents:['battery']},
-  {id:'kitchen-box',type:'box',room:'kitchen',x:-2.7,z:3.8,rot:0,contents:[]},
-  {id:'dining-dresser',type:'dresser',room:'dining',x:-4.8,z:-.8,rot:Math.PI/2,contents:['ribbon']},
-  {id:'back-desk',type:'desk',room:'back-room',x:-2.8,z:-6.5,rot:0,contents:['diary']},
-  {id:'west-wardrobe',type:'wardrobe',room:'west-gallery',x:-8.8,z:-6.5,rot:Math.PI/2,contents:[],hide:true},
-  {id:'office-desk',type:'desk',room:'office',x:-17,z:-4.7,rot:0,contents:['recorder','bookClue']},
-  {id:'office-locker',type:'locker',room:'office',x:-19.8,z:-6.5,rot:Math.PI/2,contents:['battery']},
+  {id:'hall-desk',type:'desk',room:'hall',x:1.2,z:7.35,rot:Math.PI,contents:['plan']},
+  {id:'hall-cabinet',type:'cupboard',room:'hall',x:-1.8,z:7.35,rot:Math.PI,contents:[]},
+  {id:'kitchen-drawer',type:'drawer',room:'kitchen',x:-4.2,z:-0.45,rot:0,contents:['houseKey','codeNote']},
+  {id:'kitchen-cupboard',type:'cupboard',room:'kitchen',x:-5.55,z:0.2,rot:Math.PI/2,contents:['brassKey']},
+  {id:'fridge',type:'refrigerator',room:'kitchen',x:-5.5,z:3.8,rot:Math.PI/2,contents:['battery']},
+  {id:'kitchen-box',type:'box',room:'kitchen',x:-2.45,z:3.8,rot:-Math.PI/2,contents:[]},
+  {id:'dining-dresser',type:'dresser',room:'dining',x:-5.35,z:-0.8,rot:Math.PI/2,contents:['ribbon']},
+  {id:'back-desk',type:'desk',room:'back-room',x:-2.8,z:-7.3,rot:0,contents:['diary']},
+  {id:'west-wardrobe',type:'wardrobe',room:'west-gallery',x:-8.45,z:-6.5,rot:-Math.PI/2,contents:[],hide:true},
+  {id:'office-desk',type:'desk',room:'office',x:-17,z:-7.4,rot:0,contents:['recorder','bookClue']},
+  {id:'office-locker',type:'locker',room:'office',x:-20.65,z:-6.5,rot:Math.PI/2,contents:['battery']},
   {id:'living-bookshelf',type:'bookshelf',room:'living',x:-20.5,z:4,rot:Math.PI/2,contents:[],puzzle:'bookshelf'},
-  {id:'living-chest',type:'chest',room:'living',x:-17,z:6.5,rot:0,contents:['photoA']},
-  {id:'living-drawer',type:'drawer',room:'living',x:-15.2,z:2.1,rot:0,contents:[]},
-  {id:'west-bath-cabinet',type:'cupboard',room:'bathroom-west',x:-17.8,z:-13.4,rot:0,contents:['battery']},
-  {id:'guest-nightstand',type:'nightstand',room:'guest',x:-18.8,z:12.7,rot:0,contents:['calendar']},
-  {id:'guest-suitcase',type:'suitcase',room:'guest',x:-15.5,z:13.5,rot:0,contents:['photo']},
-  {id:'sealed-wardrobe',type:'wardrobe',room:'sealed',x:19.6,z:5.7,rot:-Math.PI/2,contents:['cipher'],hide:true},
-  {id:'sealed-dresser',type:'dresser',room:'sealed',x:17,z:6.6,rot:0,contents:['pendant']},
-  {id:'abandoned-desk',type:'desk',room:'abandoned',x:17,z:-5.8,rot:0,contents:['doorOrder']},
-  {id:'abandoned-box',type:'box',room:'abandoned',x:19.5,z:-2,rot:0,contents:[]},
-  {id:'east-bath-cabinet',type:'cupboard',room:'bathroom-east',x:18.8,z:-13.4,rot:0,contents:['battery']},
-  {id:'linen-dresser',type:'dresser',room:'linen',x:18.8,z:12.7,rot:-Math.PI/2,contents:['battery']},
-  {id:'linen-suitcase',type:'suitcase',room:'linen',x:15.5,z:13.5,rot:0,contents:[]},
-  {id:'secret-chest',type:'chest',room:'secret',x:-25,z:4,rot:0,contents:['photoA','secretA']},
-  {id:'wine-box',type:'box',room:'wine',x:-8.8,z:-46.5,rot:0,contents:['battery']},
-  {id:'wine-drawer',type:'drawer',room:'wine',x:-6.2,z:-50.3,rot:0,contents:['tape']},
-  {id:'reserve-chest',type:'chest',room:'reserve',x:8.6,z:-46.4,rot:0,contents:['wrench','battery']},
-  {id:'reserve-box',type:'box',room:'reserve',x:5.5,z:-50.3,rot:0,contents:[]},
-  {id:'boiler-locker',type:'locker',room:'boiler',x:-8.8,z:-58.5,rot:Math.PI/2,contents:['fuse']},
-  {id:'archive-desk',type:'desk',room:'archive',x:7,z:-58.5,rot:0,contents:['gardenKey','secretC']},
-  {id:'archive-chest',type:'chest',room:'archive',x:9,z:-55.2,rot:0,contents:['truth'],locked:true,puzzle:'archive'},
-  {id:'machine-drawer',type:'drawer',room:'boiler-end',x:2.4,z:-66.2,rot:0,contents:['battery']},
-  {id:'attic-chest',type:'chest',room:'attic',x:39,z:-28.8,rot:0,contents:['photoB','secretB']},
-  {id:'attic-drawer',type:'drawer',room:'attic',x:42,z:-24,rot:0,contents:['cipherKey']},
-  {id:'attic-storage-box',type:'box',room:'attic-storage',x:49,z:-24.5,rot:0,contents:['battery']},
-  {id:'attic-secret-suitcase',type:'suitcase',room:'attic-secret',x:31,z:-24,rot:0,contents:['pendant']},
-  {id:'garage-locker',type:'locker',room:'garage',x:-17,z:18,rot:0,contents:['fuse','wrench']},
-  {id:'garage-box',type:'box',room:'garage',x:-13.5,z:22,rot:0,contents:['battery']},
-  {id:'shed-chest',type:'chest',room:'shed',x:16.5,z:18,rot:0,contents:['spareKey','battery']},
-  {id:'outbuilding-desk',type:'desk',room:'outbuilding',x:-17,z:41,rot:0,contents:['atticKey','cipher']},
-  {id:'outbuilding-box',type:'box',room:'outbuilding',x:-19,z:45,rot:0,contents:['battery']},
-  {id:'old-desk',type:'desk',room:'old-building',x:17,z:55,rot:0,contents:['truth','diary']},
-  {id:'old-cupboard',type:'cupboard',room:'old-building',x:20,z:51,rot:-Math.PI/2,contents:['battery']},
+  {id:'living-chest',type:'chest',room:'living',x:-17,z:7.55,rot:Math.PI,contents:['photoA']},
+  {id:'living-drawer',type:'drawer',room:'living',x:-13.55,z:2.1,rot:-Math.PI/2,contents:[]},
+  {id:'west-bath-cabinet',type:'cupboard',room:'bathroom-west',x:-17.8,z:-14.6,rot:0,contents:['battery']},
+  {id:'guest-nightstand',type:'nightstand',room:'guest',x:-18.55,z:10.05,rot:0,contents:['calendar']},
+  {id:'guest-suitcase',type:'suitcase',room:'guest',x:-15.5,z:14.65,rot:Math.PI,contents:['photo']},
+  {id:'sealed-wardrobe',type:'wardrobe',room:'sealed',x:20.6,z:5.7,rot:-Math.PI/2,contents:['cipher'],hide:true},
+  {id:'sealed-dresser',type:'dresser',room:'sealed',x:17,z:7.6,rot:Math.PI,contents:['pendant']},
+  {id:'abandoned-desk',type:'desk',room:'abandoned',x:17,z:-7.45,rot:0,contents:['doorOrder']},
+  {id:'abandoned-box',type:'box',room:'abandoned',x:20.55,z:-2,rot:-Math.PI/2,contents:[]},
+  {id:'east-bath-cabinet',type:'cupboard',room:'bathroom-east',x:18.8,z:-14.6,rot:0,contents:['battery']},
+  {id:'linen-dresser',type:'dresser',room:'linen',x:18.8,z:9.45,rot:0,contents:['battery']},
+  {id:'linen-suitcase',type:'suitcase',room:'linen',x:15.5,z:14.65,rot:Math.PI,contents:[]},
+  {id:'secret-chest',type:'chest',room:'secret',x:-27.4,z:4,rot:Math.PI/2,contents:['photoA','secretA']},
+  {id:'wine-box',type:'box',room:'wine',x:-10.5,z:-46.5,rot:Math.PI/2,contents:['battery']},
+  {id:'wine-drawer',type:'drawer',room:'wine',x:-6.2,z:-51.65,rot:0,contents:['tape']},
+  {id:'reserve-chest',type:'chest',room:'reserve',x:10.4,z:-46.4,rot:-Math.PI/2,contents:['wrench','battery']},
+  {id:'reserve-box',type:'box',room:'reserve',x:5.5,z:-51.65,rot:0,contents:[]},
+  {id:'boiler-locker',type:'locker',room:'boiler',x:-10.65,z:-58.5,rot:Math.PI/2,contents:['fuse']},
+  {id:'archive-desk',type:'desk',room:'archive',x:7,z:-60.55,rot:0,contents:['gardenKey','secretC']},
+  {id:'archive-chest',type:'chest',room:'archive',x:10.4,z:-55.2,rot:-Math.PI/2,contents:['truth'],locked:true,puzzle:'archive'},
+  {id:'machine-drawer',type:'drawer',room:'boiler-end',x:2.4,z:-67.65,rot:0,contents:['battery']},
+  {id:'attic-chest',type:'chest',room:'attic',x:39,z:-30.6,rot:0,contents:['photoB','secretB']},
+  {id:'attic-drawer',type:'drawer',room:'attic',x:43.4,z:-24,rot:-Math.PI/2,contents:['cipherKey']},
+  {id:'attic-storage-box',type:'box',room:'attic-storage',x:51.55,z:-24.5,rot:-Math.PI/2,contents:['battery']},
+  {id:'attic-secret-suitcase',type:'suitcase',room:'attic-secret',x:28.5,z:-24,rot:Math.PI/2,contents:['pendant']},
+  {id:'garage-locker',type:'locker',room:'garage',x:-18.55,z:18,rot:Math.PI/2,contents:['fuse','wrench']},
+  {id:'garage-box',type:'box',room:'garage',x:-11.45,z:22,rot:-Math.PI/2,contents:['battery']},
+  {id:'shed-chest',type:'chest',room:'shed',x:18.4,z:18,rot:-Math.PI/2,contents:['spareKey','battery']},
+  {id:'outbuilding-desk',type:'desk',room:'outbuilding',x:-17,z:39.5,rot:0,contents:['atticKey','cipher']},
+  {id:'outbuilding-box',type:'box',room:'outbuilding',x:-20.55,z:45,rot:Math.PI/2,contents:['battery']},
+  {id:'old-desk',type:'desk',room:'old-building',x:17,z:48.55,rot:0,contents:['truth','diary']},
+  {id:'old-cupboard',type:'cupboard',room:'old-building',x:21.6,z:51,rot:-Math.PI/2,contents:['battery']},
 ];
 
 export const ESTATE_DOORS=[
@@ -101,14 +101,14 @@ export const PORTALS=[
   {id:'school',x:2.8,z:-6.7,zone:'back-room',label:'Passage vers l’école (parcours original)',kind:'school'},
 ];
 
-function wall(world,parent,x,z,w,d,h=3.4) { const m=box(parent,x,h/2,z,w,h,d,MAT.wall);world.addCollider(x,z,w,d);world.rayObjects.push(m);box(parent,x,.14,z,w+.04,.28,d+.04,MAT.dark);box(parent,x,1.15,z,w+.04,.08,d+.04,MAT.green);return m; }
-function room(world,parent,zone,openings=[],floor=MAT.wood) { const {x,z,w,d}=zone;box(parent,x,-.08,z,w,.16,d,floor);const halfW=w/2,halfD=d/2;for(const side of ['north','south','east','west']){const list=openings.filter(o=>o.side===side);if(!list.length){if(side==='north'||side==='south')wall(world,parent,x,z+(side==='north'?-halfD:halfD),w,.18);else wall(world,parent,x+(side==='west'?-halfW:halfW),z,.18,d);continue;}const axis=side==='north'||side==='south'?'x':'z',center=axis==='x'?x:z,length=axis==='x'?w:d;let from=center-length/2;for(const opening of list.sort((a,b)=>a.at-b.at)){const a=opening.at-(opening.width||1.8)/2,b=opening.at+(opening.width||1.8)/2;if(a>from){const mid=(from+a)/2;if(axis==='x')wall(world,parent,mid,z+(side==='north'?-halfD:halfD),a-from,.18);else wall(world,parent,x+(side==='west'?-halfW:halfW),mid,.18,a-from);}from=b;}if(from<center+length/2){const mid=(from+center+length/2)/2;if(axis==='x')wall(world,parent,mid,z+(side==='north'?-halfD:halfD),center+length/2-from,.18);else wall(world,parent,x+(side==='west'?-halfW:halfW),mid,.18,center+length/2-from);}}
-  if(zone.region!=='forest'&&zone.region!=='garden'){box(parent,x,3.5,z,w,.18,d,MAT.dark);const fill=light(parent,x,2.8,z,zone.region==='cellar'?'#a4b39b':zone.region==='attic'?'#cda86d':'#e3c58b',zone.region==='cellar'?3.2:4.2,Math.max(w,d)*.65);world.estate?.roomLights.push({zone:zone.id,region:zone.region,x,z,light:fill,intensity:fill.intensity});}
-  if(zone.id!=='hall'&&zone.id!=='bedroom')label(parent,x,2.6,z+halfD-.12,zone.name.toUpperCase(),Math.min(3.2,w*.7),.3,Math.PI);
+function wall(world,parent,x,z,w,d,h=3.4) { const m=box(parent,x,h/2,z,w,h,d,MAT.wall);world.addCollider(x,z,w,d);world.rayObjects.push(m);box(parent,x,.14,z,w+.04,.28,d+.04,MAT.dark);box(parent,x,1.15,z,w+.04,.08,d+.04,MAT.green);box(parent,x,h-.12,z,w+.06,.16,d+.06,MAT.dark);return m; }
+function room(world,parent,zone,openings=[],floor=MAT.wood) { const {x,z,w,d}=zone;box(parent,x,-.08,z,w,.16,d,floor);const halfW=w/2,halfD=d/2;for(const side of ['north','south','east','west']){const list=openings.filter(o=>o.side===side);if(!list.length){if(side==='north'||side==='south')wall(world,parent,x,z+(side==='north'?-halfD:halfD),w,.18);else wall(world,parent,x+(side==='west'?-halfW:halfW),z,.18,d);continue;}const axis=side==='north'||side==='south'?'x':'z',center=axis==='x'?x:z,length=axis==='x'?w:d;let from=center-length/2;for(const opening of list.sort((a,b)=>a.at-b.at)){const a=opening.at-(opening.width||1.8)/2,b=opening.at+(opening.width||1.8)/2;const headerMid=(a+b)/2,headerLen=b-a;if(axis==='x')box(parent,headerMid,2.82,z+(side==='north'?-halfD:halfD),headerLen,1.16,.18,MAT.wall);else box(parent,x+(side==='west'?-halfW:halfW),2.82,headerMid,.18,1.16,headerLen,MAT.wall);if(a>from){const mid=(from+a)/2;if(axis==='x')wall(world,parent,mid,z+(side==='north'?-halfD:halfD),a-from,.18);else wall(world,parent,x+(side==='west'?-halfW:halfW),mid,.18,a-from);}from=b;}if(from<center+length/2){const mid=(from+center+length/2)/2;if(axis==='x')wall(world,parent,mid,z+(side==='north'?-halfD:halfD),center+length/2-from,.18);else wall(world,parent,x+(side==='west'?-halfW:halfW),mid,.18,center+length/2-from);}}
+  if(zone.region!=='forest'&&zone.region!=='garden'){box(parent,x,3.5,z,w,.18,d,MAT.ceiling);for(let bx=x-w/2+1.1;bx<x+w/2-.5;bx+=2.2)box(parent,bx,3.34,z,.18,.16,d,MAT.wood);const fill=light(parent,x,2.8,z,zone.region==='cellar'?'#a4b39b':zone.region==='attic'?'#cda86d':'#e3c58b',zone.region==='cellar'?3.2:4.2,Math.max(w,d)*.65);world.estate?.roomLights.push({zone:zone.id,region:zone.region,x,z,light:fill,intensity:fill.intensity});}
+  if(zone.id!=='hall'&&zone.id!=='bedroom')label(parent,x,2.78,z+halfD-.13,zone.name.toUpperCase(),Math.min(3,w*.65),.26,Math.PI);
 }
-function connector(world,parent,x,z,w,d,floor=MAT.wood) { box(parent,x,-.08,z,w,.16,d,floor); }
+function connector(world,parent,x,z,w,d,floor=MAT.wood) { box(parent,x,-.08,z,w,.16,d,floor);box(parent,x,3.46,z,w,.16,d,MAT.ceiling);if(w>=d){for(const s of [-1,1])box(parent,x+s*(w/2-.05),1.7,z,.12,3.4,d,MAT.wall);}else{for(const s of [-1,1])box(parent,x,1.7,z+s*(d/2-.05),w,3.4,.12,MAT.wall);} }
 function furniture(world,parent,definition) { const g=group(parent,definition.x,definition.z);g.rotation.y=definition.rot||0;const type=definition.type;const size={nightstand:[.62,.75,.55],drawer:[1.05,.82,.62],desk:[1.5,.85,.8],dresser:[1.3,1,.65],cupboard:[.9,1.75,.65],wardrobe:[1.1,2.3,.72],bookshelf:[1.8,2.3,.48],chest:[1.1,.65,.7],box:[.75,.55,.6],suitcase:[.85,.5,.5],refrigerator:[.85,1.9,.75],locker:[.75,2.1,.6]}[type]||[.8,.8,.6];const [w,h,d]=size;const body=type==='refrigerator'||type==='locker'?MAT.metal:MAT.wood;const hollow=['wardrobe','cupboard','refrigerator','locker','dresser','chest','box','suitcase','drawer','nightstand','desk'].includes(type);if(hollow){box(g,0,h/2,-d/2+.04,w,h,.08,body);for(const x of [-w/2+.04,w/2-.04])box(g,x,h/2,0,.08,h,d,body);box(g,0,.07,0,w,.14,d,body);if(!['chest','box','suitcase'].includes(type))box(g,0,h-.06,0,w,.12,d,body);if(['wardrobe','cupboard','refrigerator','locker','dresser'].includes(type)){for(const y of [h*.34,h*.68])box(g,0,y,0,w-.12,.06,d-.12,MAT.dark);}if(['drawer','nightstand','desk'].includes(type))box(g,0,.38,0,w-.12,.05,d-.12,MAT.dark);}else{box(g,0,h/2,0,w,h,d,body);box(g,0,h*.72,d/2-.04,w*.92,h*.48,.08,MAT.dark);}if(type==='desk'){box(g,0,.82,0,w,.12,d,MAT.wood);for(const x of [-w/2+.1,w/2-.1])for(const z of [-d/2+.1,d/2-.1])box(g,x,.4,z,.09,.8,.09,MAT.dark);box(g,0,.57,d/2-.03,w*.8,.28,.08,MAT.wood);}
-  const moving=new THREE.Group();if(type==='drawer'||type==='nightstand'||type==='desk'){moving.position.set(0,.58,d/2+.03);box(moving,0,0,0,w*.82,.2,.08,MAT.wood);box(moving,0,0,.06,.19,.035,.04,MAT.gold);box(moving,0,-.05,-.08,w*.75,.04,d*.65,MAT.dark);}else if(type==='chest'||type==='box'||type==='suitcase'){moving.position.set(0,h-.04,-d/2);box(moving,0,.03,d/2,w,.08,d,MAT.wood);box(moving,0,.08,d/2,.22,.035,.04,MAT.gold);for(const x of [-w*.3,w*.3])box(moving,x,.08,d/2,.045,.025,d*.9,MAT.metal);for(const x of [-w/2+.025,w/2-.025])box(g,x,h*.48,d/2-.025,.05,h*.72,.05,MAT.metal);}else if(type==='bookshelf'){for(let j=0;j<4;j++){box(g,0,.28+j*.48,.27,w,.07,.45,MAT.wood);for(let i=0;i<10;i++){const book=material(['#5a6a4b','#694332','#888066','#3b5148','#796b48'][i%5]);box(g,-.73+i*.16,.46+j*.48,.34,.11,.28+(i%3)*.04,.18,book);}}moving.position.set(0,1.1,.29);box(moving,0,0,0,w*.88,.06,.08,MAT.gold);}else{moving.position.set(-w/2+.06,h/2,d/2+.05);box(moving,w/2-.06,0,0,w-.12,h*.82,.08,body);box(moving,w-.23,0,.07,.045,.16,.05,MAT.gold);box(moving,w/2-.06,0,.055,.025,h*.68,.025,MAT.dark);if(type==='wardrobe'){box(g,0,h+.04,0,w+.12,.1,d+.08,MAT.dark);for(const x of [-w/2+.08,w/2-.08])box(g,x,.08,0,.1,.16,d*.8,MAT.dark);}}
+  const moving=new THREE.Group();if(type==='drawer'||type==='nightstand'||type==='desk'){moving.position.set(0,.58,d/2+.03);box(moving,0,0,0,w*.82,.2,.08,MAT.wood);box(moving,0,0,.06,.19,.035,.04,MAT.gold);box(moving,0,-.05,-.08,w*.75,.04,d*.65,MAT.dark);}else if(type==='chest'||type==='box'||type==='suitcase'){moving.position.set(0,h-.04,-d/2);box(moving,0,.03,d/2,w,.08,d,MAT.wood);box(moving,0,.08,d/2,.22,.035,.04,MAT.gold);for(const x of [-w*.3,w*.3])box(moving,x,.08,d/2,.045,.025,d*.9,MAT.metal);for(const x of [-w/2+.025,w/2-.025])box(g,x,h*.48,d/2-.025,.05,h*.72,.05,MAT.metal);}else if(type==='bookshelf'){for(let j=0;j<4;j++){box(g,0,.28+j*.48,.27,w,.07,.45,MAT.wood);for(let i=0;i<10;i++){const book=material(['#5a6a4b','#694332','#888066','#3b5148','#796b48'][i%5]);box(g,-.73+i*.16,.46+j*.48,.34,.11,.28+(i%3)*.04,.18,book);}}moving.position.set(0,1.1,.29);box(moving,0,0,0,w*.88,.06,.08,MAT.gold);}else{moving.position.set(-w/2+.06,h/2,d/2+.05);box(moving,w/2-.06,0,0,w-.12,h*.82,.08,body);box(moving,w-.23,0,.07,.045,.16,.05,MAT.gold);box(moving,w/2-.06,0,.055,.025,h*.68,.025,MAT.dark);if(['wardrobe','cupboard','locker','refrigerator','dresser'].includes(type)){for(const py of [h*.22,-h*.22]){box(moving,0,py+.14,.05,w*.55,.032,.015,MAT.dark);box(moving,0,py-.14,.05,w*.55,.032,.015,MAT.dark);box(moving,-w*.27,py,.05,.032,h*.31,.015,MAT.dark);box(moving,w*.27,py,.05,.032,h*.31,.015,MAT.dark);}}if(['wardrobe','cupboard','locker'].includes(type)){box(g,0,h+.04,0,w+.12,.1,d+.08,MAT.dark);for(const x of [-w/2+.08,w/2-.08])box(g,x,.08,0,.1,.16,d*.8,MAT.dark);}}
   g.add(moving);const contents=group(g,0,0);contents.position.y=['wardrobe','cupboard','refrigerator','locker'].includes(type)?.85:['chest','box','suitcase'].includes(type)?.28:.48;for(const id of definition.contents){const visual=box(contents,0,.06,0,.18,.07,.14,ITEMS[id]?.type==='key'?MAT.gold:MAT.paper);visual.visible=false;visual.userData.item=id;}
   g.traverse(mesh=>{if(!mesh.isMesh||mesh.parent===contents)return;mesh.userData.furniture=g;world.furnitureSurfaces?.push(mesh);});const collider={x:definition.x,z:definition.z,w:Math.abs(Math.sin(definition.rot||0))>.5?d:w,d:Math.abs(Math.sin(definition.rot||0))>.5?w:d};world.addCollider(collider.x,collider.z,collider.w,collider.d);const position=new THREE.Vector3(definition.x,Math.min(1.35,h*.72),definition.z);world.interact(g,'furniture',`Fouiller : ${type==='refrigerator'?'réfrigérateur':type==='nightstand'?'table de nuit':type==='wardrobe'?'armoire':type==='bookshelf'?'bibliothèque':type==='drawer'?'tiroir':type==='cupboard'?'placard':type==='dresser'?'commode':type==='chest'?'coffre':type==='locker'?'casier':type==='suitcase'?'valise':type==='box'?'boîte':'bureau'}`,()=>definition.id,position);if(definition.hide)world.hiding.push({id:world.hiding.length,x:definition.x,z:definition.z,rot:definition.rot||0,label:'Se cacher dans l’armoire',position:new THREE.Vector3(definition.x,1.35,definition.z),uses:0,plate:null});return {...definition,group:g,moving,contents,items:definition.contents,collider,open:false,position}; }
 function portal(world,parent,p) { const g=group(parent,p.x,p.z);if(p.kind==='stairs'){for(let i=0;i<4;i++)box(g,0,.12+i*.13,-.25-i*.25,1.7,.12,.3,MAT.wood);box(g,0,.2,.25,1.9,.3,.22,MAT.dark);}else if(p.kind==='hatch'){box(g,0,.08,0,1.4,.16,1.1,MAT.dark);box(g,0,.2,0,1.25,.08,.95,MAT.metal);box(g,0,.3,.1,.35,.04,.08,MAT.gold);}else if(p.kind==='school'){box(g,0,.08,0,1.3,.12,1.2,MAT.dark);label(g,0,.15,0,'ÉCOLE',1,.28);g.children[g.children.length-1].rotation.x=-Math.PI/2;}else{box(g,0,.9,0,.08,1.8,.08,MAT.gold);label(g,0,1.7,0,'SORTIE',1.1,.28);}
@@ -119,6 +119,10 @@ function cage(world,parent) { const g=group(parent,0,-117);const iron=material('
 
 export function buildEstate(world,state) {
   const regions={};for(const id of ['house','cellar','attic','garden','forest','tunnels']){regions[id]=new THREE.Group();regions[id].name='estate-'+id;world.group.add(regions[id]);}
+  // Coque sombre autour des bâtiments fermés : le moindre interstice
+  // (porte, angle, plafond) montre la nuit noire, jamais l'extérieur.
+  const shellMat=new THREE.MeshBasicMaterial({color:'#040605',side:THREE.BackSide,fog:false});
+  for(const [id,minX,maxX,minZ,maxZ] of [['house',-29,23,-23,17],['cellar',-13,13,-70,-41],['attic',27,53,-33,-13],['tunnels',-12,12,-119,-87]]){const shell=new THREE.Mesh(new THREE.BoxGeometry(maxX-minX,7,maxZ-minZ),shellMat);shell.position.set((minX+maxX)/2,2.8,(minZ+maxZ)/2);regions[id].add(shell);}
   const estate={regions,furniture:[],doors:[],portals:[],items:[],symbols:[],lamps:[],roomLights:[],zone:null,mirror:null};world.estate=estate;
   const get=id=>ZONES.find(z=>z.id===id);
   const openings={
