@@ -47,8 +47,8 @@ test('le workflow Pages fabrique le site sous le nom du dépôt, sans compte App
   const workflow = await read('.github/workflows/pages-web.yml');
   assert.match(workflow, /workflow_dispatch/);
   assert.match(workflow, /configure-pages@v5/);
-  assert.match(workflow, /upload-pages-artifact@v3/);
-  assert.match(workflow, /deploy-pages@v4/);
+  assert.match(workflow, /upload-pages-artifact@v5/);
+  assert.match(workflow, /deploy-pages@v5/);
   assert.match(workflow, /vite build --base="\/\$\{\{ github\.event\.repository\.name \}\}\/"/);
   assert.match(workflow, /VITE_MULTIPLAYER_URL/);
   assert.doesNotMatch(workflow, /APPLE_/);
