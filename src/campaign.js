@@ -121,11 +121,64 @@ export function zoneAt(x,z) {
 }
 export function regionAt(x,z) { return zoneAt(x,z).region; }
 export function chapterFor(state) { const f=state.flags||{};if(f.finalUnlocked)return 8;if(f.truthKnown&&(f.presenceHeard||f.mechanismSolved))return 7;if(f.presenceHeard)return 6;if(f.atticSolved||f.atticEntered)return 5;if(f.cellarSolved)return 4;if(f.cellarUnlocked)return 3;if(f.noteRead||f.planRead)return 2;return 1; }
-export function objectiveFor(state) { const f=state.flags||{};if(f.houseEscaped)return 'Vous avez quitté le domaine avec Élise.';if(f.daughterRescued)return 'Rejoindre la sortie du jardin avec Élise.';if(f.finalUnlocked)return 'Trouver la chambre finale et libérer Élise.';if(f.truthKnown&&f.mechanismSolved)return 'Ouvrir les trois portes des tunnels dans le bon ordre.';if(f.presenceHeard||f.truthKnown)return 'Rétablir le mécanisme de l’ancien bâtiment et lire le dossier.';if(f.atticSolved)return 'Explorer l’ancien bâtiment et retrouver le message codé.';if(f.atticEntered)return 'Fouiller le grenier et le salon : reconstituer les deux moitiés de la photographie.';if(f.cellarSolved)return 'Explorer le jardin, le garage et la dépendance. Trouver la clé du grenier.';if(f.cellarUnlocked)return 'Trouver le calendrier de la chambre d’amis et la cassette du sous-sol pour ouvrir les archives.';if(f.noteRead||f.planRead)return 'Fouiller la maison. La clé du sous-sol est dans un placard de la cuisine.';return 'Fouiller la table de nuit, puis retrouver le plan dans le hall.'; }
+export function objectiveFor(state) {
+  const f = state.flags || {};
+  if (f.houseEscaped) return 'Vous avez quitté le domaine avec Élise. Merci d’avoir joué !';
+  if (f.daughterRescued) return 'Rejoindre la sortie du jardin avec Élise : tout droit vers le portail sud.';
+  if (f.finalUnlocked) return 'La chambre finale se trouve au bout des tunnels : ouvrez la cage et libérez Élise.';
+  if (f.truthKnown && f.mechanismSolved) return 'Ouvrir les trois portes des tunnels dans l’ordre du schéma : soleil, lune, œil.';
+  if (f.presenceHeard || f.truthKnown) return 'Ancien bâtiment : actionnez le mécanisme près du bureau (fusible + clé à molette), puis lisez le dossier.';
+  if (f.atticSolved) return 'Ancien bâtiment, dans la forêt au fond à droite : lisez le bureau et cherchez le message codé.';
+  if (f.atticEntered) {
+    if (!hasItem(state, 'photoA')) return 'Salon (galerie ouest) : la moitié gauche de la photo est dans le coffre, contre le mur du fond.';
+    if (!hasItem(state, 'photoB')) return 'Grenier : la moitié droite de la photo est dans le coffre, contre le mur sud.';
+    return 'Réunir les deux moitiés de la photographie dans l’inventaire.';
+  }
+  if (f.cellarSolved) {
+    if (!hasItem(state, 'atticKey')) return 'Jardin : fouillez le garage (à gauche) et la dépendance (dans la forêt à gauche) — la clé du grenier est sur le bureau de la dépendance.';
+    return 'Monter au grenier par le palier nord (porte marquée « Grenier »).';
+  }
+  if (f.cellarUnlocked) {
+    if (!hasItem(state, 'calendar')) return 'Chambre d’amis (galerie ouest, porte du fond) : le calendrier est sur la table de nuit, près du lit.';
+    if (!hasItem(state, 'tape')) return 'Sous-sol, cave à vin (porte de gauche) : la cassette 05 est dans le tiroir, contre le mur du fond.';
+    return 'Ouvrir les archives du sous-sol avec le code à 4 chiffres (cuisine + calendrier + cassette).';
+  }
+  if (f.noteRead || f.planRead) return 'Cuisine (à gauche du hall) : fouillez le tiroir, puis le grand placard au fond à gauche — la clé du sous-sol y est.';
+  return 'Fouiller la table de nuit à côté du lit, puis le bureau du hall au fond.';
+}
+// Position de l’objet à trouver maintenant (repère doré dans le jeu).
+export function objectiveTarget(state) {
+  const f = state.flags || {};
+  if (f.houseEscaped) return null;
+  if (f.daughterRescued) return { x: 0, z: 30.5 };
+  if (f.finalUnlocked) return { x: 0, z: -115.9 };
+  if (f.truthKnown && f.mechanismSolved) return { x: 0, z: -105 };
+  if (f.presenceHeard || f.truthKnown) return { x: 17, z: 50.5 };
+  if (f.atticSolved) return { x: 17, z: 48.55 };
+  if (f.atticEntered) {
+    if (!hasItem(state, 'photoA')) return { x: -17, z: 7.55 };
+    return { x: 39, z: -30.6 };
+  }
+  if (f.cellarSolved) {
+    if (!hasItem(state, 'atticKey')) return { x: -17, z: 39.5 };
+    return { x: 2.8, z: -20.5 };
+  }
+  if (f.cellarUnlocked) {
+    if (!hasItem(state, 'calendar')) return { x: -18.55, z: 10.05 };
+    if (!hasItem(state, 'tape')) return { x: -6.2, z: -51.65 };
+    return { x: 1.6, z: -57 };
+  }
+  if (f.noteRead || f.planRead) {
+    if (!state.inventory?.includes('houseKey') && !state.collected?.includes('houseKey')) return { x: -4.2, z: -0.45 };
+    if (!hasItem(state, 'brassKey')) return { x: -5.55, z: 0.2 };
+    return { x: 0, z: -20.5 };
+  }
+  return { x: 3, z: 7.35 };
+}
 export function hasItem(state,id) { return !!(state.inventory?.includes(id)||state.flags?.['shared_'+id]); }
 export function canOpenDoor(state,door) { if(!door.key)return true;return hasItem(state,door.key)||!!(door.recovery&&hasItem(state,door.recovery)); }
 export function combineItems(state,a,b) { const ids=[a,b].sort().join('+');if(ids==='photoA+photoB'&&hasItem(state,'photoA')&&hasItem(state,'photoB'))return {remove:['photoA','photoB'],add:'photoRestored',flag:'photoRestored'};if(ids==='cipher+cipherKey'&&hasItem(state,'cipher')&&hasItem(state,'cipherKey'))return {remove:['cipher','cipherKey'],add:'decoded',flag:'truthKnown'};return null; }
 export function solvePuzzle(state,id,value) { const f=state.flags||{};if(id==='archive'){if(String(value).replace(/\D/g,'')!==CODE_ARCHIVE)return false;f.archiveSolved=true;f.cellarSolved=true;return true;}if(id==='bookshelf'){if(!Array.isArray(value)||value.join(',')!==BOOK_ORDER.join(','))return false;f.bookshelfOpen=true;return true;}if(id==='mechanism'){if(!Array.isArray(value)||value.join(',')!==VALVE_ORDER.join(','))return false;f.mechanismSolved=true;f.truthKnown=true;return true;}if(id==='doors'){if(!Array.isArray(value)||value.join(',')!==DOOR_ORDER.join(','))return false;f.finalUnlocked=true;return true;}return false; }
 export function endingFor(state) { const f=state.flags||{};if(f.secretA&&f.secretB&&f.secretC)return 'secret';if(f.truthKnown&&f.diaryRead&&f.truthRead&&f.decodedRead)return 'truth';if(f.truthKnown&&f.diaryRead)return 'good';return 'alternative'; }
-export function hintFor(state,id) { if(id==='archive')return 'Le premier chiffre vient de la cuisine (7), les deux suivants du calendrier (31), le dernier des coups de la cassette (4).';if(id==='bookshelf')return 'Le carnet indique : lune, œil, soleil.';if(id==='mechanism')return 'La photographie reconstituée du grenier donne deux coups, un coup, trois coups. Le fusible et la clé à molette sont nécessaires.';if(id==='doors')return 'Le schéma des tunnels indique : soleil, lune, œil. Une erreur réinitialise les portes.';if(id==='final')return 'La clé de la chambre est dans le tiroir de la cuisine ; un double est caché dans la remise.';return ''; }
+export function hintFor(state,id) { if(id==='archive')return 'Le premier chiffre vient de la cuisine (7), les deux suivants du calendrier (31), le dernier des coups de la cassette (4).';if(id==='bookshelf')return 'Le carnet indique : lune, œil, soleil.';if(id==='mechanism')return 'La photographie reconstituée du grenier donne deux coups, un coup, trois coups. Le fusible et la clé à molette sont nécessaires.';if(id==='doors')return 'Le schéma des tunnels indique : soleil, lune, œil. Une erreur réinitialise les portes.';if(id==='final')return 'La clé de la chambre est dans le tiroir de la cuisine ; un double est caché dans la remise.';if(id==='nightstand')return 'La table de nuit est juste à côté du lit, à votre droite en vous relevant.';if(id==='hall-desk')return 'Le bureau du hall se trouve au fond, juste avant le palier nord. Le plan est dessus.';if(id==='kitchen-drawer')return 'Le tiroir de la cuisine est dans le meuble au fond de la pièce, face à la porte de la salle à manger.';if(id==='kitchen-cupboard')return 'Le grand placard de la cuisine se trouve contre le mur de gauche, près du frigo.';if(id==='cellar-stairs')return 'La porte du sous-sol se trouve sous l’escalier du palier nord, tout au fond de la maison.';if(id==='calendar')return 'La chambre d’amis est dans la galerie ouest, porte du fond. Le calendrier est sur sa table de nuit.';if(id==='tape')return 'La cassette 05 est dans le tiroir de la cave à vin, contre le mur du fond, à gauche.';if(id==='atticKey')return 'La clé du grenier est sur le bureau de la dépendance, dans la forêt au fond à gauche.';if(id==='photoA')return 'Le coffre du salon est contre le mur du fond (galerie ouest, première porte).';if(id==='photoB')return 'Le coffre du grenier est contre le mur sud de la pièce.';if(id==='mechanism-target')return 'Le mécanisme est contre le mur est de l’ancien bâtiment, près du bureau.';if(id==='cipher')return 'Le message codé est dans le bureau de l’ancien bâtiment, sur le meuble au fond.';return ''; }
 export function migrateLegacy(value) { return !!(value&&value.chapter===3&&!value.flags?.campaign); }
