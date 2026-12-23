@@ -1,0 +1,65 @@
+/* iOS safe areas only: the web layout remains unchanged. */
+.native-ios {
+  --native-top: env(safe-area-inset-top, 0px);
+  --native-right: env(safe-area-inset-right, 0px);
+  --native-bottom: env(safe-area-inset-bottom, 0px);
+  --native-left: env(safe-area-inset-left, 0px);
+}
+
+.native-ios .menu-top {
+  top: calc(28px + var(--native-top));
+  left: max(5.3%, calc(var(--native-left) + 8px));
+  right: max(5.3%, calc(var(--native-right) + 8px));
+}
+.native-ios .menu-footer {
+  bottom: calc(22px + var(--native-bottom));
+  left: max(5.3%, calc(var(--native-left) + 8px));
+  right: max(5.3%, calc(var(--native-right) + 8px));
+}
+.native-ios .hud-top {
+  top: calc(18px + var(--native-top));
+  left: max(18px, calc(var(--native-left) + 8px));
+  right: max(18px, calc(var(--native-right) + 8px));
+}
+.native-ios .hud-bottom {
+  bottom: calc(18px + var(--native-bottom));
+  left: max(18px, calc(var(--native-left) + 8px));
+  right: max(18px, calc(var(--native-right) + 8px));
+}
+.native-ios .room-hud {
+  top: calc(80px + var(--native-top));
+  right: max(18px, calc(var(--native-right) + 8px));
+}
+.native-ios .mobile-pause {
+  top: calc(18px + var(--native-top));
+  right: max(16px, calc(var(--native-right) + 8px));
+}
+.native-ios .mobile-primary {
+  bottom: calc(78px + var(--native-bottom));
+  right: max(18px, calc(var(--native-right) + 8px));
+}
+.native-ios #joystick {
+  bottom: calc(86px + var(--native-bottom));
+  left: max(24px, calc(var(--native-left) + 8px));
+}
+.native-ios .mobile-options,
+.native-ios .mobile-hiding {
+  bottom: calc(150px + var(--native-bottom));
+  right: max(18px, calc(var(--native-right) + 8px));
+}
+.native-ios .panel {
+  max-height: calc(100vh - var(--native-top) - var(--native-bottom) - 24px);
+  max-height: calc(100dvh - var(--native-top) - var(--native-bottom) - 24px);
+}
+
+@media (pointer: coarse) and (max-height: 520px) and (min-width: 601px) {
+  .native-ios .menu-top { top: calc(20px + var(--native-top)); }
+  .native-ios .menu-footer { bottom: calc(15px + var(--native-bottom)); }
+  .native-ios .hud-top { top: calc(12px + var(--native-top)); }
+  .native-ios .hud-bottom { bottom: calc(12px + var(--native-bottom)); }
+  .native-ios .room-hud { top: calc(60px + var(--native-top)); right: max(70px, calc(var(--native-right) + 54px)); }
+  .native-ios .mobile-pause { top: calc(12px + var(--native-top)); right: max(12px, calc(var(--native-right) + 8px)); }
+  .native-ios .mobile-primary { bottom: calc(52px + var(--native-bottom)); right: max(12px, calc(var(--native-right) + 8px)); }
+  .native-ios #joystick { bottom: calc(58px + var(--native-bottom)); left: max(20px, calc(var(--native-left) + 8px)); }
+  .native-ios .mobile-options, .native-ios .mobile-hiding { bottom: calc(112px + var(--native-bottom)); right: max(12px, calc(var(--native-right) + 8px)); }
+}

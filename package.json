@@ -1,0 +1,54 @@
+{
+  "name": "cinq-ne-lui-reponds-jamais",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "start": "node server.mjs",
+    "ios:assets": "node scripts/ios-assets.mjs",
+    "ios:sync": "npm run build && cap sync ios",
+    "ios:open": "cap open ios",
+    "ios:build": "npm run ios:sync && cap build ios",
+    "test": "node --test tests/*.test.js",
+    "test:multiplayer": "node tests/multiplayer.mjs",
+    "test:browser": "node tests/smoke.mjs",
+    "test:gameplay": "node tests/gameplay.mjs",
+    "test:bus": "node tests/bus.mjs",
+    "test:storm": "node tests/storm.mjs",
+    "test:house": "node tests/house.mjs",
+    "test:prologue": "node tests/prologue.mjs",
+    "test:regressions": "node tests/regressions.mjs",
+    "test:visual": "node tests/visual.mjs",
+    "test:campaign": "node tests/campaign.mjs",
+    "test:mobile": "node tests/mobile-atmosphere.mjs",
+    "test:ios": "node tests/ios-browser.mjs",
+    "test:menu-audio": "node tests/menu-music-browser.mjs",
+    "test:voice-audio": "node tests/voice-audio-browser.mjs"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.7.2",
+    "@capacitor/ios": "8.7.2",
+    "@fontsource/barlow-condensed": "^5.2.6",
+    "@fontsource/cormorant-garamond": "^5.2.6",
+    "@fontsource/ibm-plex-mono": "^5.2.6",
+    "three": "^0.180.0",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.2",
+    "@playwright/test": "^1.55.1",
+    "@sparticuz/chromium": "^158.0.1",
+    "espeak-ng": "^1.0.2",
+    "sharp": "0.35.6",
+    "vite": "^7.1.7"
+  },
+  "overrides": {
+    "plist": "5.2.2"
+  }
+}

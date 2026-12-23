@@ -1,0 +1,257 @@
+# CINQ — Fabriquer l'app iPhone SANS Mac, directement sur GitHub.
+#
+# GitHub fournit gratuitement (repo public) un "Mac virtuel" (macos-latest)
+# qui possède Xcode. Ce workflow :
+#   1. mode "compile_only" : fabrique l'app signée NON, juste pour vérifier
+#      que tout compile. Aucun compte Apple nécessaire. Vous pouvez télécharger
+#      le résultat dans l'onglet Artifacts de la page du run.
+#      (Un .app non signé ne s'installe pas sur un iPhone : c'est un test.)
+#   2. mode "testflight" : fabrique l'app signée avec votre compte Apple
+#      (via une clé App Store Connect gardée dans les Secrets GitHub),
+#      produit le .ipa ET l'envoie sur TestFlight (App Store Connect).
+#      Vous n'avez ensuite qu'à ouvrir l'app TestFlight sur votre iPhone.
+#
+# Voir TESTFLIGHT.md (section "Sans Mac") pour créer les secrets pas à pas.
+# Ne mettez JAMAIS votre clé Apple dans le code, un commit, ou un chat.
+
+name: "iOS sans Mac — TestFlight"
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Que voulez-vous faire ? compile_only = vérifier que ça compile (gratuit, sans compte Apple) · testflight = envoyer sur TestFlight (compte Apple Developer requis)"
+        required: true
+        default: compile_only
+        type: choice
+        options:
+          - compile_only
+          - testflight
+      marketing_version:
+        description: "Version affichée dans TestFlight (ex : 1.0.0). Ne changez que pour une nouvelle version du jeu."
+        required: true
+        default: "1.0.0"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-testflight
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    name: "Fabriquer CINQ pour iPhone"
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      MARKETING_VERSION: ${{ inputs.marketing_version }}
+      # Chaque lancement du workflow = un nouveau numéro de build.
+      # Apple refuse deux envois avec le même numéro pour la même version.
+      BUILD_NUMBER: ${{ github.run_number }}
+      # URL du serveur multijoueur (optionnel). Variable "VITE_MULTIPLAYER_URL"
+      # dans Settings → Secrets and variables → Actions → Variables,
+      # ou secret du même nom. Sans elle, le solo fonctionne, le multi affiche
+      # un message clair dans l'app. Ce n'est pas un secret.
+      VITE_MULTIPLAYER_URL: ${{ vars.VITE_MULTIPLAYER_URL || secrets.VITE_MULTIPLAYER_URL }}
+
+    steps:
+      - name: "1. Récupérer le jeu depuis GitHub"
+        uses: actions/checkout@v4
+
+      - name: "2. Préparer Xcode sur le Mac virtuel"
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer || true
+          xcodebuild -version
+
+      - name: "3. Préparer Node.js"
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: "4. Installer les dépendances du jeu"
+        # --ignore-scripts : les outils de test (navigateurs, voix) n'ont pas
+        # besoin de s'installer ici ; seul le build du jeu compte.
+        run: npm ci --ignore-scripts
+
+      - name: "5. Fabriquer le jeu pour l'iPhone (site + app native)"
+        run: npm run ios:sync
+
+      - name: "6. Vérifier vos identifiants Apple (mode TestFlight uniquement)"
+        if: inputs.mode == 'testflight'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: |
+          manquant=0
+          verifier() {
+            if [ -z "$2" ]; then
+              echo "::error::Secret GitHub manquant : $1 — créez-le (voir TESTFLIGHT.md, section Sans Mac, étape 3). Action lancée annulée proprement, rien n'a été envoyé à Apple."
+              manquant=1
+            fi
+          }
+          verifier "APPLE_TEAM_ID (10 caractères, page Membership de developer.apple.com)" "$APPLE_TEAM_ID"
+          verifier "APP_STORE_CONNECT_KEY_ID (la clé commence par ASIA…)" "$APP_STORE_CONNECT_KEY_ID"
+          verifier "APP_STORE_CONNECT_ISSUER_ID (identifiant de l'émetteur, App Store Connect → Utilisateurs et accès → Intégrations)" "$APP_STORE_CONNECT_ISSUER_ID"
+          verifier "APP_STORE_CONNECT_PRIVATE_KEY (le contenu du fichier .p8 téléchargé)" "$APP_STORE_CONNECT_PRIVATE_KEY"
+          exit $manquant
+
+      - name: "7. Ranger la clé Apple pour signer (mode TestFlight uniquement)"
+        if: inputs.mode == 'testflight'
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/private_keys"
+          printf "%s\n" "$APP_STORE_CONNECT_PRIVATE_KEY" > "$RUNNER_TEMP/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
+          chmod 600 "$RUNNER_TEMP/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
+          echo "ASC_KEY_PATH=$RUNNER_TEMP/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8" >> "$GITHUB_ENV"
+
+      - name: "8. Télécharger Capacitor (le moteur qui transforme le jeu en app)"
+        run: xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App
+
+      # ---- Mode vérification : compilation sans signature -------------------
+      - name: "9a. Fabriquer l'app sans signature (vérification uniquement)"
+        if: inputs.mode == 'compile_only'
+        run: |
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            MARKETING_VERSION="$MARKETING_VERSION"
+          cd "$RUNNER_TEMP/App.xcarchive/Products/Applications"
+          ditto -c -k App.app "$RUNNER_TEMP/CINQ-sans-signature.zip"
+
+      - name: "9a-bis. Mettre le résultat à télécharger"
+        if: inputs.mode == 'compile_only'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CINQ-sans-signature-build-${{ github.run_number }}
+          path: ${{ runner.temp }}/CINQ-sans-signature.zip
+          if-no-files-found: error
+          retention-days: 7
+
+      # ---- Mode TestFlight : signature + .ipa + envoi -----------------------
+      - name: "9b. Fabriquer l'app signée avec votre compte Apple"
+        if: inputs.mode == 'testflight'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID" \
+            -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID" \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
+            MARKETING_VERSION="$MARKETING_VERSION" \
+            CODE_SIGN_STYLE=Automatic
+
+      - name: "10b. Fabriquer le fichier .ipa à partir de l'app signée"
+        if: inputs.mode == 'testflight'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions-export.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>destination</key><string>export</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>signingStyle</key><string>automatic</string>
+            <key>stripSwiftSymbols</key><true/>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions-export.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID" \
+            -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID" \
+            -authenticationKeyPath "$ASC_KEY_PATH"
+
+      - name: "11b. Sauver le .ipa (téléchargeable dans la page du run, 7 jours)"
+        if: inputs.mode == 'testflight'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CINQ-v${{ inputs.marketing_version }}-build-${{ github.run_number }}
+          path: ${{ runner.temp }}/export/*.ipa
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: "12b. Envoyer sur TestFlight (App Store Connect)"
+        if: inputs.mode == 'testflight'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions-upload.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>${APPLE_TEAM_ID}</string>
+            <key>destination</key><string>upload</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>signingStyle</key><string>automatic</string>
+            <key>stripSwiftSymbols</key><true/>
+            <key>uploadSymbols</key><true/>
+          </dict>
+          </plist>
+          EOF
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportPath "$RUNNER_TEMP/upload" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions-upload.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyID "$APP_STORE_CONNECT_KEY_ID" \
+            -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID" \
+            -authenticationKeyPath "$ASC_KEY_PATH"
+
+      - name: "Résumé en français"
+        if: always()
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          {
+            echo "## CINQ — iOS sans Mac"
+            echo ""
+            if [ "$MODE" = "compile_only" ]; then
+              echo "Mode vérification terminé : l'app a été fabriquée sans signature."
+              echo "Téléchargez **CINQ-sans-signature.zip** dans les Artifacts de cette page pour contrôler que le fichier existe."
+              echo "Cette version ne s'installe pas sur un iPhone (pas de signature Apple) : c'est normal, c'était juste un contrôle gratuit."
+              echo "Pour la vraie installation sur votre iPhone via TestFlight, relancez ce workflow en choisissant **testflight** (compte Apple Developer + secrets GitHub requis, voir TESTFLIGHT.md)."
+            else
+              echo "Mode TestFlight terminé : version ${MARKETING_VERSION}, build ${BUILD_NUMBER}."
+              echo "Si les étapes ci-dessus sont vertes, le build est envoyé à Apple. Patientez 5 à 30 minutes (traitement Apple), puis ouvrez l'app **TestFlight** sur votre iPhone : CINQ doit apparaître (testeurs internes = aucun code à saisir, aucun passage en revue)."
+              echo "Si une étape est rouge, copiez le message d'erreur rouge et demandez de l'aide avec : il dira exactement ce qui manque."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
