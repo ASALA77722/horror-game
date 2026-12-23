@@ -192,3 +192,27 @@ export function spotlight() { return canvasTexture('flashlight-beam',128,(c,s)=>
 const materialCache=new Map();
 export function isSharedMaterial(value) { return [...materialCache.values()].includes(value); }
 export function material(color, extra={}) { const values=Object.fromEntries(Object.entries(extra).map(([key,value])=>[key,value?.isTexture?value.uuid:value]));const key=color+'|'+JSON.stringify(values);if(materialCache.has(key))return materialCache.get(key);const m=new THREE.MeshStandardMaterial({ color, roughness: .88, ...extra });materialCache.set(key,m);return m; }
+
+// Moisissure : fond transparent, taches sombres verdâtres qui coulent.
+export function moldTexture(variant=1) { return canvasTexture('mold-'+variant,256,(c,s)=>{
+  for(let i=0;i<26;i++){const x=s*.15+rand()*s*.7,y=s*.2+rand()*s*.65,r=14+rand()*44;
+    for(let j=0;j<9;j++){const xx=x+(rand()-.5)*r*1.4,yy=y+(rand()-.5)*r;
+      c.fillStyle=`rgba(${rand()>.3?'22,32,20':'38,48,30'},${.18+rand()*.3})`;
+      c.beginPath();c.ellipse(xx,yy,r*(.3+rand()*.5),r*(.22+rand()*.4),rand()*3,0,Math.PI*2);c.fill();}}
+  for(let i=0;i<900;i++){const x=rand()*s,y=rand()*s;c.fillStyle=`rgba(10,16,10,${.3+rand()*.45})`;c.beginPath();c.arc(x,y,.5+rand()*1.8,0,Math.PI*2);c.fill();}
+  for(let i=0;i<40;i++){const x=rand()*s,y=rand()*s;c.fillStyle=`rgba(96,110,66,${.15+rand()*.25})`;c.beginPath();c.arc(x,y,1+rand()*3,0,Math.PI*2);c.fill();}
+  for(let i=0;i<12;i++){const x=rand()*s;c.strokeStyle=`rgba(18,24,16,${.2+rand()*.25})`;c.lineWidth=2+rand()*5;c.beginPath();c.moveTo(x,rand()*s*.4);c.lineTo(x+(rand()-.5)*14,s);c.stroke();}
+}); }
+
+// Toile d'araignée de coin : fils radiaux depuis le coin (0,0) et arcs concentriques creusés.
+export function webTexture() { return canvasTexture('corner-web',256,(c,s)=>{
+  c.lineWidth=1.3;c.strokeStyle='rgba(208,214,198,.5)';
+  const spokes=[];for(let a=0;a<=90;a+=11){const t=a*Math.PI/180,x=Math.cos(t)*s,y=Math.sin(t)*s;spokes.push([x,y]);c.beginPath();c.moveTo(0,0);c.lineTo(x,y);c.stroke();}
+  for(let r=34;r<s;r+=27){c.beginPath();for(let i=0;i<spokes.length;i++){const [x,y]=spokes[i],d=Math.hypot(x,y)||1,px=x/d*r,py=y/d*r;if(i===0)c.moveTo(px,py);else{const [qx,qy]=spokes[i-1],qd=Math.hypot(qx,qy)||1,mx=(qx/qd+px/r)*r*.5*.84,my=(qy/qd+py/r)*r*.5*.84;c.quadraticCurveTo(mx,my,px,py);}}c.stroke();}
+  for(let i=0;i<260;i++){const a=rand()*Math.PI/2,r=rand()*s;c.fillStyle=`rgba(220,225,210,${rand()*.35})`;c.fillRect(Math.cos(a)*r,Math.sin(a)*r,1.5,1.5);}
+}); }
+
+// Halo doux (poussière, buée du souffle).
+export function softDotTexture() { return canvasTexture('soft-dot',64,(c,s)=>{
+  const g=c.createRadialGradient(s/2,s/2,1,s/2,s/2,s/2);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.4,'rgba(255,255,255,.45)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(0,0,s,s);
+}); }
